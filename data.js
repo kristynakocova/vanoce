@@ -105,6 +105,32 @@ window.TRIP = {
     },
   },
 
+  // Kde tankovat naftu – orientační ceny z prosince 2026, na dálnici bývá dráž.
+  fuel: {
+    countries: [
+      ["Česko", "≈ 1,72 € (41,9 Kč)", "Teď jedna z nejlevnějších naft v EU díky snížené dani. Vyjet s plnou nádrží."],
+      ["Německo", "dražší", "Jen dotankovat, ideálně mimo dálnici."],
+      ["Rakousko", "≈ 2,05 €", "Drahé, netankovat."],
+      ["Itálie", "dražší na dálnici", "Pokud je třeba, tak u výjezdu na pumpě se samoobsluhou (fai da te)."],
+      ["Francie", "dražší na dálnici", "Tankovat u hypermarketů (Leclerc, Intermarché, Carrefour, Auchan) kousek od výjezdu, bývá to výrazně levnější než na dálnici."],
+      ["Španělsko", "≈ 1,72 €", "Nejlevnější na trase. Tady natankovat plnou nádrž."],
+      ["Portugalsko", "≈ 2,03 €", "Drahé. Na výlety v Taviře se vyplatí zajet do Ayamonte za hranicí (30 min)."],
+    ],
+    there: [
+      "Plná nádrž doma před odjezdem.",
+      "Cestou přes DE, AT a IT (Volvo), případně DE a CH (BMW) jen dotankovat na dojezd do Francie.",
+      "Ve Francii tankovat u hypermarketu, ne na dálnici.",
+      "Ve Španělsku plnou, nejlépe ve Valencii nebo před portugalskou hranicí kolem Huelvy či Ayamonte.",
+    ],
+    stay: "Během pobytu jezdit tankovat do Ayamonte ve Španělsku (cca 30 min od ubytování), dá se spojit s výletem do Castro Marim.",
+    back: [
+      "Plná nádrž ve Španělsku, ideálně u Ayamonte hned po odjezdu.",
+      "Druhá plná ve Španělsku před francouzskou hranicí, kolem Bilbaa nebo San Sebastiánu.",
+      "Ve Francii jen dotankovat u hypermarketu, abyste dojeli do Česka.",
+      "Doma až v Česku.",
+    ],
+  },
+
   // Odhad nákladů na cestu tam i zpět (km z OSRM, mýto a známky odhad, ceny paliv prosinec 2026).
   costs: {
     eurCzk: 24.3,

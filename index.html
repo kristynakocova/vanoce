@@ -235,6 +235,8 @@
     <div class="seg" id="dirToggle"><button data-d="there" class="on">Cesta tam</button><button data-d="back">Cesta zpět</button></div>
     <div id="map"></div>
     <div class="grid g2 crews" id="crews"></div>
+    <h3 class="h4" style="margin-top:40px">Kde tankovat</h3>
+    <div id="fuel"></div>
   </div></section>
 
   <section id="baleni"><div class="wrap">
@@ -377,7 +379,7 @@ function enter() {
 /* =========================== RENDER =========================== */
 function renderAll() {
   // každá sekce zvlášť – když spadne mapa, checklisty fungují dál
-  for (const f of [renderHero, renderMap, renderLists, renderStay, renderPlaces, renderCosts, renderWeather, renderTrips]) {
+  for (const f of [renderHero, renderMap, renderFuel, renderLists, renderStay, renderPlaces, renderCosts, renderWeather, renderTrips]) {
     try { f(); } catch (e) { console.error(f.name, e); }
   }
   Store.onChange = renderLists;
@@ -521,6 +523,20 @@ async function wxAt(lat, lng, date) {
   } catch { return null; }
 }
 
+
+
+/* ---------- tankování ---------- */
+function renderFuel() {
+  const F = T.fuel; if (!F) return;
+  $("#fuel").innerHTML = `<div class="tscroll"><table class="hol"><tr><th>Země</th><th>Nafta</th><th>Tip</th></tr>
+    ${F.countries.map(([c, p, t]) => `<tr><td>${esc(c)}</td><td>${esc(p)}</td><td style="white-space:normal">${esc(t)}</td></tr>`).join("")}</table></div>
+    <div class="grid g3" style="margin-top:16px">
+      <div class="card" style="padding:16px 18px"><h3 style="font-size:15px;margin-bottom:6px">Cesta tam</h3><ol style="margin:0;padding-left:18px;font-size:14px">${F.there.map(x => `<li>${esc(x)}</li>`).join("")}</ol></div>
+      <div class="card" style="padding:16px 18px"><h3 style="font-size:15px;margin-bottom:6px">Během pobytu</h3><p style="margin:0;font-size:14px">${esc(F.stay)}</p></div>
+      <div class="card" style="padding:16px 18px"><h3 style="font-size:15px;margin-bottom:6px">Cesta zpět</h3><ol style="margin:0;padding-left:18px;font-size:14px">${F.back.map(x => `<li>${esc(x)}</li>`).join("")}</ol></div>
+    </div>
+    <p class="note" style="border:0;padding:0">Ceny jsou orientační z prosince 2026 a na dálnici bývají vyšší. Obě auta jezdí na naftu.</p>`;
+}
 
 /* ---------- káva, jídlo, nákupy ---------- */
 function renderPlaces() {
