@@ -63,21 +63,21 @@ window.TRIP = {
   // Kam na kávu, jídlo a nákup. Kavárny = výběr z průvodce European Coffee Trip (europeancoffeetrip.com).
   places: {
     cafes: [
-      { name: "THE TABLE Coffee @ NŌMA", where: "Tavira", addr: "R. 1º de Maio 39", hours: "obvykle 9–13", note: "Výběrová káva a vlastní kvásek. Psi vítáni.", src: "ECT" },
+      { name: "THE TABLE Coffee @ NŌMA", where: "Tavira", addr: "R. 1º de Maio 39", hours: "denně 9–13", note: "Výběrová káva a vlastní kvásek. Psi vítáni.", src: "ECT" },
       { name: "Café Formosa", where: "Tavira", addr: "R. José Pires Padinha 180", hours: "st–pá 9–14, so–ne 9–15, po–út zavřeno", note: "Snídaně a obědy, domácí dorty, i rostlinné mléko.", src: "ECT" },
-      { name: "Xisto", where: "Tavira", addr: "Av. Dr. Mateus Teixeira de Azevedo 48", hours: "jen čt–so (dle návštěvníků)", note: "Pekárna s kávou, pečivo a sendviče.", src: "ECT" },
-      { name: "Spot Local", where: "Moncarapacho", addr: "Fornalha", hours: "", note: "Kousek od Taviry směrem na Olhão. Psi vítáni, venkovní posezení.", src: "ECT" },
+      { name: "Xisto", where: "Tavira", addr: "Av. Dr. Mateus Teixeira de Azevedo 48", hours: "čt–so 9–15, jinak zavřeno · bývá fronta, přijďte brzo", note: "Pekárna s kávou, pečivo a sendviče.", src: "ECT" },
+      { name: "Spot Local", where: "Moncarapacho", addr: "Fornalha", hours: "pá–po 9–13, út–čt zavřeno", note: "Kousek od Taviry směrem na Olhão. Psi vítáni, venkovní posezení.", src: "ECT" },
       { name: "Café Tinto", where: "Olhão", addr: "R. Manuel Lopes Almeida 3A", hours: "", note: "Výběrová káva a obědy. Psi vítáni. Hodí se k sobotnímu trhu v Olhão.", src: "ECT" },
       { name: "Lahana", where: "Almancil (u Fara)", addr: "Buganvilia Plaza 10", hours: "denně 8:30–15", note: "Brunch a káva. Je to za Farem směrem k Quinta do Lago.", src: "ECT" },
       { name: "O Cofre", where: "Faro – staré město", addr: "Rua Conselheiro Bívar 54", hours: "", note: "Malý specialty bar v centru Fara.", src: "" },
       { name: "Yellow Bourbon", where: "Faro", addr: "R. Vasco da Gama 19", hours: "", note: "Specialty káva a brunch.", src: "" },
     ],
     food: [
-      { name: "Mesa Farta", where: "Tavira", addr: "R. de Santo Estevão", note: "Moderní portugalská kuchyně z lokálních surovin, šéfkuchař João Viegas. Rezervace nutná.", tag: "rezervovat" },
+      { name: "Mesa Farta", where: "Tavira", addr: "R. de Santo Estevão", note: "Moderní portugalská kuchyně z lokálních surovin, šéfkuchař João Viegas. Večeře út–so, v neděli oběd, v pondělí zavřeno. Rezervace nutná.", tag: "rezervovat" },
       { name: "Come na Gaveta", where: "Tavira", addr: "Av. Dr. Mateus Teixeira de Azevedo 36", note: "Moderní petiscos, tedy malé talíře na sdílení.", tag: "rezervovat" },
       { name: "Nikita", where: "Tavira", addr: "R. Dr. Parreira 113", note: "Středomořská kuchyně se spoustou zeleniny.", tag: "rezervovat" },
-      { name: "Cais do Gilão", where: "Tavira", addr: "Rua Borda d'Água da Asseca", note: "Klasické mořské plody u řeky, ústřicová happy hour.", tag: "" },
-      { name: "À Mesa", where: "Tavira", addr: "R. Álvaro de Campos 14", note: "Moderní i tradiční kuchyně, uvedená v průvodci Michelin.", tag: "rezervovat" },
+      { name: "Cais do Gilão", where: "Tavira", addr: "R. José Pires Padinha 162", note: "Klasické mořské plody u řeky, ústřicová happy hour.", tag: "" },
+      { name: "À Mesa", where: "Tavira", addr: "R. Álvaro de Campos 14", note: "Moderní i tradiční kuchyně, degustační menu, uvedená v průvodci Michelin. V pondělí a v neděli zavřeno.", tag: "rezervovat" },
       { name: "Restaurante Pedro", where: "Cabanas de Tavira", addr: "R. Cap. Baptista Marçal 51", note: "Mořské plody za rozumné peníze, bývá plno.", tag: "" },
       { name: "Casa do Polvo Tasquinha", where: "Santa Luzia", addr: "", note: "Vesnice chobotnic kousek od Taviry. Chobotnice na všechny způsoby.", tag: "" },
       { name: "Vila Adentro", where: "Faro – staré město", addr: "Praça Dom Afonso III 17", note: "Regionální kuchyně v bývalé dílně na azulejos.", tag: "rezervovat" },
