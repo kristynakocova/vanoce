@@ -123,7 +123,7 @@ window.TRIP = {
         nightNote: "Tam St. Tropez a Valencie, zpět Bilbao a Francie (Beaune)",
       },
       bmw: {
-        fuel: "benzín", km: 5900, consumption: 11.5, price: 1.85,
+        fuel: "nafta", km: 5900, consumption: 6.5, price: 1.85,
         tolls: [
           ["Švýcarsko – e-známka 40 CHF", 43],
           ["Francie – mýto tam (A40/A42, A7, A9)", 70],
@@ -158,7 +158,7 @@ window.TRIP = {
       note: "Trasa vede přes Mnichov, Rakousko a Brenner do Itálie, kolem Verony a Janova na Ventimiglii a pak po francouzském pobřeží do St. Tropez. Švýcarsko vynechává. První den je to ale skoro 1 400 km a 16 h čistého řízení, se psy reálně 18 h i víc. Zvažte odjezd 20. 12. večer nebo přespání cestou, třeba u Verony.",
     },
     {
-      id: "bmw", name: "BMW", color: "#a9b0b8", casing: "#2b3138", car: "BMW M5 · stříbrné",
+      id: "bmw", name: "BMW", color: "#9a9fa5", casing: "#2b3138", car: "BMW 525d · platingrau metallic",
       members: ["Tom", "Veru"], dogs: ["Floki", "Lexouš"],
       there: [
         { label: "České Budějovice", lat: 48.9745, lng: 14.4743, at: "2026-12-22T06:00", timeNote: "ráno – čas upřesnit" },
@@ -280,6 +280,7 @@ window.TRIP = {
       "Noclehy zpět: Bilbao + Francie (Beaune) – rezervace se psy",
       "Místo v autě pro Terku + kufr na zpáteční cestu",
       "Nabíječky + držák na mobil",
+      "Vysílačky (nabité + náhradní baterie)",
     ],
     terka: [
       "Koupit letenku do Fara",
