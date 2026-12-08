@@ -1,0 +1,267 @@
+// =============================================================
+//  DATA VÁNOČNÍ DOVOLENÉ – tady se upravuje obsah stránky.
+//  Časy piš ve tvaru "2026-12-21T06:00". Body trasy jdou popořadě:
+//  night: true = tam se spí, via: true = jen průjezd (kvůli trase).
+// =============================================================
+
+window.TRIP = {
+  title: "Vánoce v Algarve 2026",
+  subtitle: "Tavira · Quinta da Janela Azul · 23. 12. – 1. 1.",
+  dates: { from: "2026-12-21", to: "2027-01-02" },
+
+  // SHA-256 společného hesla (výchozí heslo: vanoce2026). Jak změnit – viz README.
+  passwordHash: "abc8058328cef796b92db9e54aca1270462d04e20e93cbb262485dc2c12960b6",
+
+  stay: {
+    name: "Quinta da Janela Azul – Casa Figo e Amêndoa",
+    address: "Tavira, 8800-202, Portugalsko",
+    lat: 37.1530, lng: -7.6517,           // poloha z mapy Airbnb (± pár set metrů)
+    checkIn: "2026-12-23T16:00",
+    checkOut: "2027-01-01T11:00",
+    link: "https://www.airbnb.cz/rooms/788947714441471816",
+    photo: "https://a0.muscache.com/im/pictures/miso/Hosting-788947714441471816/original/2f0c11c5-b1b0-4b61-882a-b5b5228c1075.jpeg?im_w=1200",
+    gallery: [
+      "https://a0.muscache.com/im/pictures/miso/Hosting-788947714441471816/original/2f0c11c5-b1b0-4b61-882a-b5b5228c1075.jpeg?im_w=960",
+      "https://a0.muscache.com/im/pictures/miso/Hosting-788947714441471816/original/263d96a1-4b3d-49bb-bff4-f90c719badea.jpeg?im_w=960",
+      "https://a0.muscache.com/im/pictures/hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6Nzg4OTQ3NzE0NDQxNDcxODE2/original/c26d54de-9a7c-41a0-b4bc-4086f65fdf24.jpeg?im_w=960",
+      "https://a0.muscache.com/im/pictures/hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6Nzg4OTQ3NzE0NDQxNDcxODE2/original/33f71640-56c1-477f-9e4d-6c1cfa1cea5f.jpeg?im_w=960",
+      "https://a0.muscache.com/im/pictures/miso/Hosting-788947714441471816/original/c79f0a88-0c4f-415e-a1e4-3faf0cdea22d.jpeg?im_w=960",
+      "https://a0.muscache.com/im/pictures/miso/Hosting-788947714441471816/original/cd82cd8b-2084-44a2-9cf2-7a0b86daf530.jpeg?im_w=960",
+      "https://a0.muscache.com/im/pictures/miso/Hosting-788947714441471816/original/b1343d33-29cd-41f8-a5c0-24a2db4a8264.jpeg?im_w=960",
+      "https://a0.muscache.com/im/pictures/miso/Hosting-788947714441471816/original/b76c4e98-63ef-4a75-a09a-6beac13ecdf6.jpeg?im_w=960",
+    ],
+    facts: [
+      ["Ložnice", "4 (2 + 2 ve dvou domech)"],
+      ["Koupelny", "2"],
+      ["Bazén", "společný, 15 m"],
+      ["Parkování", "soukromé"],
+      ["Psi", "povoleni"],
+    ],
+    notes: [
+      "Casa Figo je v přízemí, Casa Amêndoa nahoře po schodech. Každá má kuchyňku a dvorek s grilem.",
+      "Společná jídelna pro 18 lidí a prádelna s pračkou.",
+      "Klíče jsou v uzamykatelné schránce. Pokyny ke vstupu a Wi-Fi pošle Airbnb 48 h před příjezdem.",
+      "Check-out 1. 1. do 11:00. Zavazadla tam můžou zůstat do 14:00.",
+      "Plážové osušky neposkytují, vezměte si vlastní.",
+      "Pláž Cabanas 3,5 km · centrum Taviry 3,5 km · supermarket 2 km.",
+      "Psi musí být v areálu vždy na vodítku a venčit se chodí mimo areál.",
+      "Noční klid je od 23:00 do 7:00. Večírky jsou zakázané, a to platí i na Silvestra.",
+      "Wi-Fi jde přes satelit, takže na streamování stačí, ale nečekejte optiku. Topí se klimatizací.",
+      "Mezi prosincem a dubnem lezou z borovic housenky bourovce (processionary). Pro psy jsou nebezpečné, k jejich hnízdům a řadám psy nepouštět.",
+    ],
+    // Upozornění nahoře v kartě
+    alerts: [],
+    // Co se platí na místě / mimo cenu Airbnb
+    onSite: [
+      ["Ubytování", "zaplacené přes Airbnb", null],
+      ["Psi (4)", "poplatek za psy", 70],
+      ["Turistická taxa", "Tavira ji podle přehledu z léta 2026 nevybírá – ověřit u hostitele", 0],
+      ["Parkování", "zdarma na pozemku", 0],
+    ],
+  },
+
+  // Kam na kávu, jídlo a nákup. Kavárny = výběr z průvodce European Coffee Trip (europeancoffeetrip.com).
+  places: {
+    cafes: [
+      { name: "THE TABLE Coffee @ NŌMA", where: "Tavira", addr: "R. 1º de Maio 39", hours: "obvykle 9–13", note: "Výběrová káva a vlastní kvásek. Psi vítáni.", src: "ECT" },
+      { name: "Café Formosa", where: "Tavira", addr: "R. José Pires Padinha 180", hours: "st–pá 9–14, so–ne 9–15, po–út zavřeno", note: "Snídaně a obědy, domácí dorty, i rostlinné mléko.", src: "ECT" },
+      { name: "Xisto", where: "Tavira", addr: "Av. Dr. Mateus Teixeira de Azevedo 48", hours: "jen čt–so (dle návštěvníků)", note: "Pekárna s kávou, pečivo a sendviče.", src: "ECT" },
+      { name: "Spot Local", where: "Moncarapacho", addr: "Fornalha", hours: "", note: "Kousek od Taviry směrem na Olhão. Psi vítáni, venkovní posezení.", src: "ECT" },
+      { name: "Café Tinto", where: "Olhão", addr: "R. Manuel Lopes Almeida 3A", hours: "", note: "Výběrová káva a obědy. Psi vítáni. Hodí se k sobotnímu trhu v Olhão.", src: "ECT" },
+      { name: "Lahana", where: "Almancil (u Fara)", addr: "Buganvilia Plaza 10", hours: "denně 8:30–15", note: "Brunch a káva. Je to za Farem směrem k Quinta do Lago.", src: "ECT" },
+      { name: "O Cofre", where: "Faro – staré město", addr: "Rua Conselheiro Bívar 54", hours: "", note: "Malý specialty bar v centru Fara.", src: "" },
+      { name: "Yellow Bourbon", where: "Faro", addr: "R. Vasco da Gama 19", hours: "", note: "Specialty káva a brunch.", src: "" },
+    ],
+    food: [
+      { name: "Mesa Farta", where: "Tavira", addr: "R. de Santo Estevão", note: "Moderní portugalská kuchyně z lokálních surovin, šéfkuchař João Viegas. Rezervace nutná.", tag: "rezervovat" },
+      { name: "Come na Gaveta", where: "Tavira", addr: "Av. Dr. Mateus Teixeira de Azevedo 36", note: "Moderní petiscos, tedy malé talíře na sdílení.", tag: "rezervovat" },
+      { name: "Nikita", where: "Tavira", addr: "R. Dr. Parreira 113", note: "Středomořská kuchyně se spoustou zeleniny.", tag: "rezervovat" },
+      { name: "Cais do Gilão", where: "Tavira", addr: "Rua Borda d'Água da Asseca", note: "Klasické mořské plody u řeky, ústřicová happy hour.", tag: "" },
+      { name: "À Mesa", where: "Tavira", addr: "R. Álvaro de Campos 14", note: "Moderní i tradiční kuchyně, uvedená v průvodci Michelin.", tag: "rezervovat" },
+      { name: "Restaurante Pedro", where: "Cabanas de Tavira", addr: "R. Cap. Baptista Marçal 51", note: "Mořské plody za rozumné peníze, bývá plno.", tag: "" },
+      { name: "Casa do Polvo Tasquinha", where: "Santa Luzia", addr: "", note: "Vesnice chobotnic kousek od Taviry. Chobotnice na všechny způsoby.", tag: "" },
+      { name: "Vila Adentro", where: "Faro – staré město", addr: "Praça Dom Afonso III 17", note: "Regionální kuchyně v bývalé dílně na azulejos.", tag: "rezervovat" },
+      { name: "Ostraria Lodo", where: "Faro – staré město", addr: "Rua Conselheiro Bivar 55", note: "Ústřice a mořské plody.", tag: "rezervovat" },
+      { name: "Aqui del Rey", where: "Faro – staré město", addr: "", note: "Vinný bar, kolem 200 portugalských vín, asi 30 na skleničky.", tag: "" },
+    ],
+    shops: [
+      { name: "Minipreço", where: "cca 2 km od ubytování", note: "Nejbližší malý supermarket (podle popisu na Airbnb)." },
+      { name: "Lidl", where: "Tavira", note: "" },
+      { name: "Pingo Doce", where: "Tavira", note: "" },
+      { name: "Continente", where: "Tavira", note: "" },
+      { name: "Mercado de Olhão", where: "Olhão", note: "Rybí a zelný trh u vody, nejživěji v sobotu dopoledne." },
+    ],
+    // Otevírací doba řetězců přes svátky. Platí pro celé Portugalsko podle loňska; 31. 12. a 1. 1. ověřte na místě.
+    holidays: {
+      cols: ["24. 12.", "25. 12.", "31. 12.", "1. 1."],
+      rows: [
+        ["Continente", "8–18", "zavřeno", "ověřit", "ověřit"],
+        ["Pingo Doce", "do 18", "zavřeno", "do 20", "ověřit"],
+        ["Lidl", "do 18", "zavřeno", "do 19", "zavřeno"],
+        ["Mercadona", "do 18", "zavřeno", "do 18", "ověřit"],
+      ],
+      note: "25. 12. je v Portugalsku všechno zavřené, takže na Štědrý den nakupte do 18:00 i na Boží hod. Restaurace bývají 24. 12. večer a 25. 12. často zavřené nebo mají sváteční menu, na tyhle dny a na Silvestra rezervujte předem.",
+    },
+  },
+
+  // Odhad nákladů na cestu tam i zpět (km z OSRM, mýto a známky odhad, ceny paliv prosinec 2026).
+  costs: {
+    eurCzk: 24.3,
+    crews: {
+      volvo: {
+        fuel: "nafta", km: 6050, consumption: 7.0, price: 1.85,
+        tolls: [
+          ["Rakousko – 10denní známka (kousek A14)", 13],
+          ["Švýcarsko – e-známka 40 CHF", 43],
+          ["Itálie – mýto Como → Ventimiglia", 45],
+          ["Francie – mýto tam (A8, A7, A9)", 90],
+          ["Španělsko – AP-8 / AP-1 zpět", 20],
+          ["Francie – mýto zpět (A63, A89, A36)", 85],
+        ],
+        nights: 4, nightPrice: 120,
+        nightNote: "St. Tropez, Valencie, Bilbao + 1 noc navíc zpět (Bilbao → Záryby je 1 900 km)",
+      },
+      bmw: {
+        fuel: "benzín", km: 5900, consumption: 11.5, price: 1.85,
+        tolls: [
+          ["Švýcarsko – e-známka 40 CHF", 43],
+          ["Francie – mýto tam (A40/A42, A7, A9)", 70],
+          ["Španělsko – AP-8 / AP-1 zpět", 20],
+          ["Francie – mýto zpět (A63, A89, A36)", 85],
+        ],
+        nights: 4, nightPrice: 130,
+        nightNote: "Lyon, Valencie, Bilbao + 1 noc navíc zpět; zpátky jedou ve třech (Terka)",
+      },
+    },
+  },
+
+  crews: [
+    {
+      id: "volvo", name: "Volvo", color: "#111111", casing: "#ffffff", car: "Volvo XC40 · černé",
+      members: ["Tyna", "Téra"], dogs: ["Barney", "Benja"],
+      there: [
+        { label: "Záryby", lat: 50.2108, lng: 14.6467, at: "2026-12-21T06:00", timeNote: "ráno – čas upřesnit" },
+        { label: "St. Tropez", lat: 43.2727, lng: 6.6406, night: true },
+        { label: "Valencie", lat: 39.4699, lng: -0.3763, night: true },
+        { label: "Tavira", lat: 37.1530, lng: -7.6517 },
+      ],
+      back: [
+        { label: "Tavira", lat: 37.1530, lng: -7.6517, at: "2027-01-01T10:00" },
+        { label: "Bilbao", lat: 43.2630, lng: -2.9350, night: true },
+        { label: "Záryby", lat: 50.2108, lng: 14.6467 },
+      ],
+      noteBack: "Z Bilbaa domů je to přes 1 900 km a 20 h čistého řízení, na jeden den to nejde. Počítejte s druhým noclehem, třeba ve Francii u Mulhouse nebo Beaune.",
+      note: "První den je to 1 325 km a přes 15 h čistého řízení, se psy reálně 17 h i víc. Zvažte odjezd 20. 12. večer nebo přespání cestou.",
+    },
+    {
+      id: "bmw", name: "BMW", color: "#a9b0b8", casing: "#2b3138", car: "BMW M5 · stříbrné",
+      members: ["Tom", "Veru"], dogs: ["Floki", "Lexouš"],
+      there: [
+        { label: "České Budějovice", lat: 48.9745, lng: 14.4743, at: "2026-12-22T06:00", timeNote: "ráno – čas upřesnit" },
+        { label: "Švýcarsko", lat: 47.3769, lng: 8.5417, via: true },
+        { label: "Lyon", lat: 45.7640, lng: 4.8357, night: true },
+        { label: "Valencie", lat: 39.4699, lng: -0.3763, night: true },
+        { label: "Tavira", lat: 37.1530, lng: -7.6517 },
+      ],
+      back: [
+        { label: "Tavira", lat: 37.1530, lng: -7.6517, at: "2027-01-01T10:00" },
+        { label: "Bilbao", lat: 43.2630, lng: -2.9350, night: true },
+        { label: "České Budějovice", lat: 48.9745, lng: 14.4743 },
+      ],
+      noteBack: "Z Bilbaa domů je to přes 1 900 km a 20 h čistého řízení, na jeden den to nejde. Počítejte s druhým noclehem, třeba ve Francii u Mulhouse nebo Beaune.",
+      backExtra: ["Terka"],   // kdo se k posádce přidá na cestu zpět
+      note: "Po Vánocích vyzvedne Terku na letišti ve Faru (cca 45 min od Taviry).",
+    },
+  ],
+
+  // Kdo přiletí
+  flyers: [
+    {
+      id: "terka", name: "Terka – letadlem", color: "#8a5cb8", members: ["Terka"],
+      arrival: "", // sem "2026-12-27T14:30", až bude let
+      arrivalNote: "hned po Vánocích, let zatím neznáme",
+      airport: { label: "Letiště Faro", lat: 37.0144, lng: -7.9659 },
+      pickup: "Tom a Veru (BMW)",
+      back: "1. 1. autem s Tomem a Veru přes Bilbao",
+    },
+  ],
+
+  // Výlety v okolí – type: "pláž" | "město" | "příroda" | "jídlo" | "výlet"
+  trips: [
+    { name: "Tavira – staré město a hrad", type: "město", time: "2–3 h", lat: 37.1258, lng: -7.6502,
+      desc: "Římský most, hradby s výhledem na střechy, vánočně nasvícené náměstí. Je to 5 minut autem." },
+    { name: "Ilha de Tavira", type: "pláž", time: "půl dne", lat: 37.1196, lng: -7.6295,
+      desc: "Dlouhá písečná pláž na ostrově, loďka jezdí z Quatro Águas. V zimě jezdí méně často, jízdní řád ověřte na místě." },
+    { name: "Praia do Barril – hřbitov kotev", type: "příroda", time: "2–3 h", lat: 37.0886, lng: -7.6627,
+      desc: "Přes most a lagunu pěšky k pláži, kde leží stovky starých kotev po lovcích tuňáků." },
+    { name: "Cacela Velha", type: "příroda", time: "1–2 h", lat: 37.1574, lng: -7.5455,
+      desc: "Bílá vesnička na útesu nad lagunou Ria Formosa. Jeden z nejhezčích výhledů v Algarve, ideální na západ slunce." },
+    { name: "Castro Marim", type: "výlet", time: "půl dne", lat: 37.2181, lng: -7.4434,
+      desc: "Hrad na kopci s výhledem přes solné bažiny do Španělska. Kousek odtud je Vila Real a přívoz do Ayamonte." },
+    { name: "Olhão – rybí trh", type: "jídlo", time: "půl dne", lat: 37.0257, lng: -7.8414,
+      desc: "Rybářské město s tržnicí u vody. Nejvíc se tam děje v sobotu dopoledne." },
+    { name: "Faro – staré město", type: "město", time: "půl dne", lat: 37.0131, lng: -7.9351,
+      desc: "Historické centrum za hradbami a kaple z kostí. Dá se spojit s vyzvednutím Terky na letišti." },
+    { name: "Alcoutim", type: "výlet", time: "celý den", lat: 37.4713, lng: -7.4718,
+      desc: "Klidná vesnice na řece Guadiana, naproti leží španělský Sanlúcar. Cesta vede přes vnitrozemí Algarve." },
+    { name: "Sevilla", type: "výlet", time: "celý den", lat: 37.3891, lng: -5.9845,
+      desc: "Asi 2 h autem. Katedrála, Alcázar a vánoční trhy. Dobrý tip na den, kdy bude u moře hnusně." },
+  ],
+
+  // Výchozí položky checklistů. "shared" = společné, "psi" = pro všechny psy, ostatní podle id posádky.
+  checklists: {
+    shared: [
+      "Vánoční dárky (každý ty svoje)",
+      "Cukroví a vánočka",
+      "Štědrovečerní večeře – kdo co veze/vaří?",
+      "Plavky (společný bazén)",
+      "Plážové osušky (ubytování je nedává)",
+      "Stolní hry / karty",
+      "Lékárnička",
+      "Nákup na první den (supermarket 2 km)",
+    ],
+    psi: [
+      "Psí pasy ×4 – platné očkování proti vzteklině",
+      "Krmivo na celý pobyt + cestu",
+      "Misky a voda na cestu",
+      "Vodítka, postroje, pásy do auta",
+      "Pelíšky / deky",
+      "Sáčky na hovínka",
+      "Antiparazitika (klíšťata, leishmanióza – poradit s veterinářem)",
+      "Uklidňovadla na Silvestr (ohňostroje)",
+      "Ručník na packy",
+      "Kontakt na veterinu v Taviře",
+    ],
+    volvo: [
+      "Doklady: OP/pas, řidičák, techničák, zelená karta",
+      "Dálniční známky podle trasy (AT / CH)",
+      "Karta na mýto (FR, IT, ES)",
+      "2 reflexní vesty + trojúhelník",
+      "Zimní pneu, případně řetězy (Alpy)",
+      "Nocleh St. Tropez se psy – rezervace",
+      "Nocleh Valencie se psy – rezervace",
+      "Nocleh Bilbao (cesta zpět) – rezervace",
+      "Nabíječky + držák na mobil",
+      "Svačiny a voda na cestu",
+    ],
+    bmw: [
+      "Doklady: OP/pas, řidičák, techničák, zelená karta",
+      "Švýcarská e-známka (40 CHF, platí do 31. 1. 2027)",
+      "Crit'Air známka – Lyon má nízkoemisní zónu (objednat na certificat-air.gouv.fr)",
+      "Karta na mýto (FR, ES)",
+      "2 reflexní vesty + trojúhelník",
+      "Zimní pneu, případně řetězy",
+      "Nocleh Lyon se psy – rezervace",
+      "Nocleh Valencie se psy – rezervace",
+      "Nocleh Bilbao (cesta zpět) – rezervace",
+      "Místo v autě pro Terku + kufr na zpáteční cestu",
+      "Nabíječky + držák na mobil",
+    ],
+    terka: [
+      "Koupit letenku do Fara",
+      "Poslat Tomovi číslo letu a čas příletu",
+      "Občanka / pas",
+      "Zavazadlo – na zpáteční cestu se vejde do BMW?",
+    ],
+  },
+};

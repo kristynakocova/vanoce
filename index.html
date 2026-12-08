@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vánoční dovolená</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><rect width='10' height='10' fill='%231b4a94'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  /* Lehký minimalistický styl: bílá, portugalská modrá, ostré hrany, tenké linky, oceán v hlavičce. */
+  :root{
+    --blue:#1b4a94; --blue-2:#163d7a; --bg:#ffffff; --soft:#f6f7f9; --ink:#111827; --muted:#6b7280;
+    --line:#e5e7eb; --warn:#b4532a;
+  }
+  *{box-sizing:border-box;border-radius:0!important}
+  html{scroll-behavior:smooth;scroll-padding-top:64px}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  h1,h2,h3{font-family:Inter,system-ui,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin:0}
+  a{color:var(--blue)}
+  button{font:inherit;cursor:pointer}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+
+  #login{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding:20px;
+    background:linear-gradient(rgba(17,24,39,.35),rgba(17,24,39,.55)),url('https://upload.wikimedia.org/wikipedia/commons/c/ca/Faro_algarve_portugal_ilha_deserta.jpg') center/cover,#1b4a94}
+  #login form{background:#fff;padding:32px;width:100%;max-width:360px}
+  #login h1{font-size:24px;margin-bottom:4px}
+  #login p{color:var(--muted);margin:0 0 20px;font-size:15px}
+  label{display:block;font-size:13px;font-weight:500;color:var(--muted);margin:14px 0 6px}
+  input,select{width:100%;padding:10px 12px;border:1px solid var(--line);font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+  input:focus,select:focus{outline:2px solid var(--blue);outline-offset:-1px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;border:0;padding:10px 18px;background:var(--ink);color:#fff;font-weight:500}
+  .btn:hover{background:var(--blue)}
+  .btn.full{width:100%;margin-top:20px}
+  .err{color:var(--warn);font-size:14px;min-height:20px;margin-top:10px}
+
+  header.hero{position:relative;overflow:hidden;color:#fff;min-height:clamp(340px,56vh,560px);display:flex;align-items:flex-end;padding:0 0 36px;
+    background:url('https://upload.wikimedia.org/wikipedia/commons/c/ca/Faro_algarve_portugal_ilha_deserta.jpg') center 62%/cover,#1b4a94}
+  header.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(17,24,39,.15) 0%,rgba(17,24,39,0) 40%,rgba(17,24,39,.55) 100%)}
+  header.hero .wrap{position:relative;z-index:1;width:100%}
+  .hero h1{font-size:clamp(36px,6vw,64px);font-weight:600;letter-spacing:-.035em;line-height:1}
+  .hero .sub{margin-top:10px;font-size:17px;opacity:.95}
+  .hero .meta{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:18px;font-size:14px;opacity:.95}
+  .hero .meta b{font-weight:600}
+  .hero .credit{position:absolute;right:12px;bottom:8px;z-index:1;font-size:11px;opacity:.7;color:#fff}
+  .hero .credit a{color:#fff}
+  .who{position:absolute;top:14px;right:20px;z-index:2;font-size:13px;color:#fff}
+  .who button{background:none;border:0;color:inherit;text-decoration:underline;padding:0 0 0 6px}
+
+  nav.tabs{position:sticky;top:0;z-index:1000;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  nav.tabs .wrap{display:flex;gap:28px;overflow-x:auto;scrollbar-width:none}
+  nav.tabs a{flex:none;text-decoration:none;color:var(--muted);padding:16px 0 14px;font-size:15px;border-bottom:2px solid transparent}
+  nav.tabs a:hover{color:var(--ink);border-color:var(--ink)}
+
+  section{padding:56px 0 8px}
+  section > .wrap > h2{font-size:28px;margin-bottom:6px}
+  .lead{color:var(--muted);margin:0 0 24px;max-width:680px}
+  .card{background:#fff;border:1px solid var(--line)}
+  .grid{display:grid;gap:16px}
+  @media(min-width:760px){.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}}
+
+  #map,#tripmap{height:440px;border:1px solid var(--line);z-index:0;background:#e9eef4}
+  #tripmap{height:340px}
+  .crews{margin-top:16px}
+  .crew{padding:20px 22px;border-top:3px solid var(--c)}
+  .crew h3{font-size:18px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+  .crew h3 small{font-size:13px;font-weight:400;color:var(--muted);letter-spacing:0}
+  .crew .people{margin:4px 0 14px;color:var(--muted);font-size:15px}
+  .rows{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;font-size:15px;margin:0}
+  .rows dt{color:var(--muted)} .rows dd{margin:0}
+  .note{font-size:14px;color:var(--muted);margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+
+  .seg,.listtabs{display:flex;flex-wrap:wrap;gap:24px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+  .seg button,.listtabs button{border:0;background:none;padding:8px 0;margin-bottom:-1px;color:var(--muted);border-bottom:2px solid transparent;display:flex;gap:8px;align-items:center}
+  .seg button.on,.listtabs button.on{color:var(--ink);border-color:var(--ink)}
+  .listtabs button .dot{width:8px;height:8px;background:var(--c,var(--blue))}
+  .listtabs button .cnt{font-size:12px;color:var(--muted)}
+  .checklist{padding:8px 0 16px}
+  .progress{height:2px;background:var(--line);margin:8px 16px 8px;overflow:hidden}
+  .progress i{display:block;height:100%;background:var(--ink);transition:width .3s}
+  .plabel{font-size:13px;color:var(--muted);margin:0 16px 6px}
+  ul.items{list-style:none;margin:0;padding:0}
+  ul.items li{display:flex;align-items:center;gap:14px;padding:10px 16px;border-top:1px solid var(--soft)}
+  ul.items li:hover{background:var(--soft)}
+  ul.items input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:var(--ink);margin:0}
+  ul.items .t{flex:1}
+  ul.items li.done .t{text-decoration:line-through;color:var(--muted)}
+  ul.items .by{font-size:12px;color:var(--muted);white-space:nowrap}
+  ul.items .del{border:0;background:none;color:#c0c4cc;font-size:18px;line-height:1;padding:2px 6px}
+  ul.items .del:hover{color:var(--warn)}
+  form.add{display:flex;gap:8px;margin:12px 16px 0}
+  form.add input{flex:1}
+  .sync{font-size:13px;color:var(--muted);margin-top:10px}
+
+  .stay{overflow:hidden}
+  .stay .ph{aspect-ratio:16/6;background:var(--soft) center/cover}
+  .stay .body{padding:24px}
+  .stay h3{font-size:22px}
+  .facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line);margin:18px 0}
+  .facts span{background:#fff;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 12px;font-size:13px;color:var(--muted)}
+  .facts b{display:block;font-weight:500;color:var(--ink);font-size:15px}
+  .stay ul{padding-left:18px;margin:10px 0 0;color:#374151}
+  .stay li{margin:4px 0}
+
+  .days{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+  .day{padding:14px 12px;background:#fff;border:0!important;border-right:1px solid var(--line)!important;border-bottom:1px solid var(--line)!important}
+  .day .d{font-size:13px;color:var(--muted)}
+  .day .ic{margin:10px 0 6px;color:var(--blue);height:28px}
+  .day .tt{font-size:22px;font-weight:500;letter-spacing:-.02em}
+  .day .tt span{color:var(--muted);font-size:15px;font-weight:400}
+  .day .x{font-size:12px;color:var(--muted)}
+  .info{padding:12px 0;border-top:1px solid var(--line);font-size:15px;color:#374151;margin:20px 0 12px}
+
+  .filters{display:flex;flex-wrap:wrap;gap:20px;margin:0 0 16px}
+  .filters button{border:0;background:none;padding:4px 0;color:var(--muted);border-bottom:2px solid transparent}
+  .filters button.on{color:var(--ink);border-color:var(--ink)}
+  .trip{padding:18px 20px;display:flex;flex-direction:column;gap:6px;cursor:pointer}
+  .trip:hover{border-color:#cfd5de}
+  .trip h3{font-size:17px}
+  .trip .tag{font-size:12px;color:var(--blue)}
+  .trip p{margin:0;font-size:15px;color:#374151}
+  .trip .foot{font-size:13px;color:var(--muted);margin-top:auto;padding-top:8px}
+
+  .daylist{list-style:none;margin:16px 0 0;padding:0}
+  .daylist li{padding:12px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:72px 1fr;gap:2px 12px;font-size:15px}
+  .daylist .dd{color:var(--muted);font-size:14px}
+  .daylist .mt{grid-column:2;font-size:13px;color:var(--muted)}
+  .gm{color:var(--blue);text-decoration:none;white-space:nowrap}
+  .gmall{display:inline-block;margin-top:14px;font-size:14px;color:var(--blue);text-decoration:none}
+  .gmall:hover,.gm:hover{text-decoration:underline}
+  .badge{display:inline-block;font-size:12px;color:var(--warn);margin-left:8px}
+  .alert{border-left:2px solid var(--warn);padding:8px 12px;margin:14px 0;font-size:15px;color:#7c2d12;background:#fdf6f2}
+  table.pay{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}
+  table.pay td{padding:10px 0;border-top:1px solid var(--line);vertical-align:top}
+  table.pay td:last-child{text-align:right;white-space:nowrap;font-weight:500;padding-left:16px}
+  table.pay small{color:var(--muted);display:block;font-size:13px}
+  .cost{padding:20px 22px;border-top:3px solid var(--c)}
+  .cost h3{font-size:18px;margin-bottom:6px}
+  .cost h3 small{font-size:13px;font-weight:400;color:var(--muted);letter-spacing:0}
+  .cost .in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+  .cost .in label{margin:0 0 4px;font-size:12px}
+  .cost .in input{padding:7px 8px}
+  .cost .sum{font-size:28px;font-weight:600;letter-spacing:-.02em;margin-top:12px}
+  .cost .sum small{font-size:14px;font-weight:400;color:var(--muted);letter-spacing:0}
+  @media(max-width:520px){.cost .in{grid-template-columns:1fr 1fr}}
+  .h4{font-size:16px;font-weight:600;margin:26px 0 4px}
+  footer{margin-top:64px;padding:40px 20px 48px;color:var(--muted);font-size:13px;text-align:center;border-top:1px solid var(--line)}
+
+  .leaflet-container{font-family:Inter,sans-serif}
+  .leaflet-bar,.leaflet-bar a,.leaflet-popup-content-wrapper,.leaflet-tooltip{border-radius:0!important}
+  .leaflet-bar{box-shadow:none!important;border:1px solid var(--line)!important}
+  .leaflet-tooltip.lbl{font:500 12px Inter,sans-serif;border:0;box-shadow:0 1px 4px rgba(0,0,0,.18);padding:3px 7px}
+  .mk{width:var(--s);height:var(--s);background:var(--c);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+  .mk.hollow{background:#fff;border:3px solid var(--c);box-shadow:0 0 0 1px rgba(0,0,0,.2)}
+  .mk.dia{transform:rotate(45deg)}
+  .gallery{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,1fr);gap:2px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin}
+  .gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;scroll-snap-align:start}
+  .plist{display:grid;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+  @media(min-width:760px){.plist{grid-template-columns:1fr 1fr}}
+  .pl{background:#fff;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 18px;display:flex;flex-direction:column;gap:4px}
+  .pl h3{font-size:16px;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+  .pl h3 span{font-size:12px;font-weight:400;color:var(--blue);letter-spacing:0;white-space:nowrap}
+  .pl .w{font-size:13px;color:var(--muted)}
+  .pl p{margin:2px 0 0;font-size:14px;color:#374151}
+  .pl .h{font-size:13px;color:var(--ink)}
+  table.hol{width:100%;border-collapse:collapse;font-size:15px;margin-top:20px}
+  table.hol th,table.hol td{padding:9px 8px;border-top:1px solid var(--line);text-align:left;white-space:nowrap}
+  table.hol th{font-weight:500;color:var(--muted);font-size:13px}
+  table.hol td.x{color:var(--warn)}
+  .tscroll{overflow-x:auto}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <form id="loginForm" autocomplete="on">
+    <h1>Vánoce v Algarve</h1>
+    <p>Přihlas se jménem a společným heslem.</p>
+    <label for="lname">Kdo jsi</label>
+    <select id="lname" required></select>
+    <input id="lnameOther" placeholder="Napiš své jméno" style="display:none;margin-top:8px">
+    <label for="lpass">Heslo</label>
+    <input id="lpass" type="password" autocomplete="current-password" required>
+    <button class="btn full" type="submit">Vstoupit</button>
+    <div class="err" id="lerr"></div>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header class="hero">
+    <div class="who">Přihlášen(a): <b id="meName"></b><button id="logout">odhlásit</button></div>
+    <div class="credit">Foto: Ilha Deserta, Faro – <a href="https://commons.wikimedia.org/wiki/File:Faro_algarve_portugal_ilha_deserta.jpg" target="_blank" rel="noopener">Animaris</a>, CC BY-SA 3.0</div>
+    <div class="wrap">
+      <h1 id="title"></h1>
+      <div class="sub" id="subtitle"></div>
+      <div class="meta" id="heroMeta"></div>
+    </div>
+  </header>
+
+  <nav class="tabs"><div class="wrap">
+    <a href="#cesta">Cesta</a>
+    <a href="#baleni">Balení</a>
+    <a href="#ubytovani">Ubytování</a>
+    <a href="#jidlo">Káva a jídlo</a>
+    <a href="#naklady">Náklady</a>
+    <a href="#pocasi">Počasí</a>
+    <a href="#vylety">Výlety</a>
+  </div></nav>
+
+  <section id="cesta"><div class="wrap">
+    <h2>Cesta</h2>
+    <p class="lead">Kdo jede s kým, kudy a kdy. Časy jízdy jsou čisté řízení bez přestávek, příjezd počítá s rezervou +20 % na zastávky se psy.</p>
+    <div class="seg" id="dirToggle"><button data-d="there" class="on">Cesta tam</button><button data-d="back">Cesta zpět</button></div>
+    <div id="map"></div>
+    <div class="grid g2 crews" id="crews"></div>
+  </div></section>
+
+  <section id="baleni"><div class="wrap">
+    <h2>Co zabalit</h2>
+    <p class="lead">Odškrtávej, co máš, a přidávej, co chybí. Každý vidí, kdo co odškrtl.</p>
+    <div class="listtabs" id="listtabs"></div>
+    <div class="card checklist" id="checklist"></div>
+    <div class="sync" id="sync"></div>
+  </div></section>
+
+  <section id="ubytovani"><div class="wrap">
+    <h2>Kde bydlíme</h2>
+    <p class="lead">Adresa, příjezd a praktické info k domu.</p>
+    <div class="card stay" id="stay"></div>
+  </div></section>
+
+  <section id="jidlo"><div class="wrap">
+    <h2>Káva, jídlo a nákupy</h2>
+    <p class="lead">Kavárny jsou výběr z průvodce European Coffee Trip. U restaurací se vyplatí rezervace, hlavně na svátky.</p>
+    <div class="listtabs" id="placeTabs"></div>
+    <div id="placeList"></div>
+  </div></section>
+
+  <section id="naklady"><div class="wrap">
+    <h2>Kolik to bude stát</h2>
+    <p class="lead">Odhad cesty tam i zpět pro každé auto. Spotřebu, cenu paliva a noclehy můžeš přepsat a součet se hned přepočítá.</p>
+    <div class="grid g2" id="costs"></div>
+    <div class="card" id="costTotal" style="margin-top:14px;padding:16px 18px"></div>
+  </div></section>
+
+  <section id="pocasi"><div class="wrap">
+    <h2>Počasí</h2>
+    <p class="lead" id="wxLead">Počasí v Taviře na dny pobytu. Počasí na noclezích cestou najdeš u jednotlivých dnů v sekci Cesta.</p>
+    <div id="weather"></div>
+  </div></section>
+
+  <section id="vylety"><div class="wrap">
+    <h2>Výlety v okolí</h2>
+    <p class="lead">Tipy na dny mezi svátky, většinou do 45 minut autem. Klikni na výlet a ukáže se na mapě.</p>
+    <div class="filters" id="filters"></div>
+    <div id="tripmap"></div>
+    <div class="grid g3" id="trips" style="margin-top:14px"></div>
+  </div></section>
+
+  <footer>Mapa © Esri a OpenStreetMap · trasy OSRM · počasí Open-Meteo<br>Úvodní foto: <a href="https://commons.wikimedia.org/wiki/File:Faro_algarve_portugal_ilha_deserta.jpg" target="_blank" rel="noopener">Animaris / Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0" target="_blank" rel="noopener">CC BY-SA 3.0</a></footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="data.js"></script>
+<script src="firebase-config.js"></script>
+<script type="module">
+const T = window.TRIP, FB = window.FIREBASE;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtDate = (d, o) => new Date(d).toLocaleDateString("cs-CZ", o);
+const fmtTime = d => new Date(d).toLocaleTimeString("cs-CZ", {hour:"2-digit", minute:"2-digit"});
+const fmtDT = d => fmtDate(d, {weekday:"short", day:"numeric", month:"numeric"}) + " v " + fmtTime(d);
+const sha256 = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2,"0")).join("");
+let me = localStorage.getItem("vanoce-name") || "";
+
+/* =========================== STORAGE =========================== */
+// Stav: { done:{id:{by,at}}, added:{list:{id:{text,by,at}}}, deleted:{id:true} }
+const Store = {
+  state: {done:{}, added:{}, deleted:{}}, onChange: () => {}, mode: "local",
+  set(path, val) {                       // path = ["done", id]
+    if (this.mode === "firebase") return this._fbSet(path, val);
+    let o = this.state;
+    for (const k of path.slice(0, -1)) o = o[k] ??= {};
+    if (val === null) delete o[path.at(-1)]; else o[path.at(-1)] = val;
+    localStorage.setItem("vanoce-state", JSON.stringify(this.state));
+    this.onChange();
+  },
+  initLocal() {
+    try { Object.assign(this.state, JSON.parse(localStorage.getItem("vanoce-state")) || {}); } catch {}
+    addEventListener("storage", e => { if (e.key === "vanoce-state") { this.initLocal(); this.onChange(); } });
+  },
+};
+
+let fb = null;
+async function loadFirebase() {
+  const v = "10.12.2", base = `https://www.gstatic.com/firebasejs/${v}/`;
+  const [app, auth, db] = await Promise.all([
+    import(base + "firebase-app.js"), import(base + "firebase-auth.js"), import(base + "firebase-database.js")]);
+  const a = app.initializeApp(FB.config);
+  fb = { auth: auth.getAuth(a), db: db.getDatabase(a), A: auth, D: db };
+  Store.mode = "firebase";
+  Store._fbSet = (path, val) => fb.D.set(fb.D.ref(fb.db, "state/" + path.join("/")), val)
+    .catch(e => showSync("Uložení selhalo: " + e.message, true));
+  return fb;
+}
+function subscribeFirebase() {
+  fb.D.onValue(fb.D.ref(fb.db, "state"), snap => {
+    const v = snap.val() || {};
+    Store.state = {done: v.done || {}, added: v.added || {}, deleted: v.deleted || {}};
+    Store.onChange();
+  }, e => showSync("Nelze načíst sdílená data: " + e.message, true));
+  fb.D.onValue(fb.D.ref(fb.db, ".info/connected"), s =>
+    showSync(s.val() ? "✓ Sdíleno se všemi – změny se ukládají hned." : "Offline – změny se odešlou, až bude připojení.", !s.val()));
+}
+function showSync(msg, warn) { const el = $("#sync"); el.textContent = msg; el.className = "sync" + (warn ? " warn" : ""); }
+
+/* =========================== LOGIN =========================== */
+const people = [...new Set([...T.crews.flatMap(c => c.members), ...(T.flyers || []).flatMap(f => f.members)])];
+$("#lname").innerHTML = `<option value="">Vyber…</option>` + people.map(p => `<option>${esc(p)}</option>`).join("") + `<option value="__other">Někdo jiný…</option>`;
+$("#lname").onchange = e => { $("#lnameOther").style.display = e.target.value === "__other" ? "" : "none"; };
+if (me) { $("#lname").value = people.includes(me) ? me : "__other"; if (!people.includes(me)) { $("#lnameOther").style.display = ""; $("#lnameOther").value = me; } }
+
+$("#loginForm").onsubmit = async e => {
+  e.preventDefault();
+  const sel = $("#lname").value, name = (sel === "__other" ? $("#lnameOther").value : sel).trim();
+  const pass = $("#lpass").value;
+  if (!name) return $("#lerr").textContent = "Vyber nebo napiš jméno.";
+  $("#lerr").textContent = "";
+  try {
+    if (FB) {
+      await fb.A.signInWithEmailAndPassword(fb.auth, FB.sharedEmail, pass);
+    } else {
+      if (await sha256(pass) !== T.passwordHash) throw new Error("bad");
+      localStorage.setItem("vanoce-ok", T.passwordHash);
+    }
+    me = name; localStorage.setItem("vanoce-name", name);
+    enter();
+  } catch (err) { $("#lerr").textContent = "Špatné heslo."; }
+};
+$("#logout").onclick = async () => {
+  localStorage.removeItem("vanoce-ok");
+  if (fb) await fb.A.signOut(fb.auth);
+  location.reload();
+};
+
+let entered = false;
+function enter() {
+  if (entered) return; entered = true;
+  $("#login").remove(); $("#app").hidden = false; $("#meName").textContent = me;
+  if (FB) subscribeFirebase();
+  else showSync("Checklisty se zatím ukládají jen v tomhle prohlížeči. Pro sdílení se všemi nastav Firebase (README).", true);
+  renderAll();
+}
+
+/* =========================== RENDER =========================== */
+function renderAll() {
+  // každá sekce zvlášť – když spadne mapa, checklisty fungují dál
+  for (const f of [renderHero, renderMap, renderLists, renderStay, renderPlaces, renderCosts, renderWeather, renderTrips]) {
+    try { f(); } catch (e) { console.error(f.name, e); }
+  }
+  Store.onChange = renderLists;
+}
+
+function renderHero() {
+  $("#title").textContent = T.title; $("#subtitle").textContent = T.subtitle;
+  document.title = T.title;
+  const first = T.crews.map(c => c.there[0].at).sort()[0];
+  const nights = Math.round((new Date(T.dates.to) - new Date(T.dates.from)) / 864e5);
+  const tick = () => {
+    const ms = new Date(first) - new Date();
+    let cd = ms <= 0 ? "Už jedeme" : (() => {
+      const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24;
+      return `<b>${d}</b> dní <b>${h}</b> h do odjezdu`; })();
+    $("#heroMeta").innerHTML =
+      `<span>${fmtDate(T.dates.from,{day:"numeric",month:"numeric"})} – ${fmtDate(T.dates.to,{day:"numeric",month:"numeric",year:"numeric"})} · ${nights} nocí</span>
+       <span>${esc(T.stay.address)}</span>
+       <span>${cd}</span>`;
+  };
+  tick(); setInterval(tick, 60000);
+}
+
+function tiles(m) {
+  // podklad bez API klíče (CARTO už klíč vyžaduje)
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+    {attribution: 'Podklad © Esri, HERE, Garmin, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>', maxZoom: 18}).addTo(m);
+}
+// odkaz na navigaci v Google Maps (start, cíl, průjezdní body)
+const gmaps = pts => {
+  const ll = p => `${p.lat},${p.lng}`, mid = pts.slice(1, -1);
+  return `https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=${ll(pts[0])}&destination=${ll(pts.at(-1))}` + (mid.length ? `&waypoints=${mid.map(ll).join("%7C")}` : "");
+};
+// jednoduché značky: plný čtverec = start / cíl, dutý = nocleh, kosočtverec = letiště
+const pin = (color, kind = "", size = 14) => L.divIcon({className: "", iconSize: [size, size], iconAnchor: [size / 2, size / 2],
+  html: `<div class="mk ${kind}" style="--c:${color};--s:${size}px"></div>`});
+// trasa s lemem, aby byla vidět i černá a stříbrná
+const route = (coords, c, layer, dash) => {
+  L.polyline(coords, {color: c.casing || "#fff", weight: 8, opacity: .9}).addTo(layer);
+  L.polyline(coords, {color: c.color, weight: 4, opacity: 1, dashArray: dash}).addTo(layer);
+};
+
+function renderMap() {
+  const m = L.map("map", {scrollWheelZoom: false}); tiles(m);
+  const layer = L.layerGroup().addTo(m);
+  const stay = [T.stay.lat, T.stay.lng];
+  L.marker(stay, {icon: pin("#1b4a94", "", 20)}).addTo(m).bindTooltip("Quinta da Janela Azul", {permanent: true, direction: "top", offset: [0, -16], className: "lbl"});
+  let dir = "there";
+  const routeCache = {};
+  const getRoute = pts => {
+    const key = pts.map(p => p.lng + "," + p.lat).join(";");
+    return routeCache[key] ??= fetch(`https://router.project-osrm.org/route/v1/driving/${key}?overview=full&geometries=geojson`)
+      .then(r => r.json()).then(j => j.routes[0]);
+  };
+  const addDays = (iso, n) => { const d = new Date(iso); d.setDate(d.getDate() + n); return d; };
+  const hm = s => `${Math.floor(s / 3600)} h ${String(Math.round(s / 60) % 60).padStart(2, "0")}`;
+
+  function draw() {
+    layer.clearLayers(); $("#crews").innerHTML = "";
+    const bounds = [stay];
+    T.crews.forEach(c => {
+      const pts = c[dir]; if (!pts) return;
+      pts.forEach((p, i) => {
+        bounds.push([p.lat, p.lng]);
+        if (p.via || (Math.abs(p.lat - T.stay.lat) < .01 && Math.abs(p.lng - T.stay.lng) < .01)) return;
+        const kind = p.night ? "hollow" : "";
+        const tip = i === 0 ? `${c.name} · ${fmtDT(p.at)}` : p.night ? `${c.name}: nocleh ${p.label}` : `${c.name}: ${p.label}`;
+        L.marker([p.lat, p.lng], {icon: pin(c.color, kind, p.night ? 14 : 16)}).addTo(layer).bindTooltip(tip, {className: "lbl", direction: "top", offset: [0, -16]});
+      });
+      const who = [...c.members, ...(dir === "back" ? c.backExtra || [] : [])];
+      const card = document.createElement("div");
+      card.className = "card crew"; card.style.setProperty("--c", c.color);
+      card.innerHTML = `<h3>${esc(c.name)} <small>${esc(c.car)}</small></h3>
+        <div class="people">${who.map(esc).join(", ")}${c.dogs?.length ? ` · psi ${c.dogs.map(esc).join(", ")}` : ""}</div>
+        <dl class="rows"><dt>Odjezd</dt><dd>${esc(pts[0].label)} · ${fmtDT(pts[0].at)}${pts[0].timeNote ? ` <span class="badge">${esc(pts[0].timeNote)}</span>` : ""}</dd>
+        <dt>Celkem</dt><dd class="tot">počítám trasu…</dd></dl>
+        <a class="gmall" href="${gmaps(pts)}" target="_blank" rel="noopener">Celá trasa v Google Maps ↗</a>
+        <ul class="daylist"></ul>
+        ${(dir === "there" ? c.note : c.noteBack) ? `<div class="note">${esc(dir === "there" ? c.note : c.noteBack)}</div>` : ""}`;
+      $("#crews").append(card);
+      getRoute(pts).then(r => {
+        route(r.geometry.coordinates.map(([x, y]) => [y, x]), c, layer);
+        // rozdělení na dny podle nocí
+        const days = []; let cur = {from: pts[0].label, km: 0, s: 0, i0: 0};
+        r.legs.forEach((leg, i) => {
+          cur.km += leg.distance; cur.s += leg.duration;
+          const to = pts[i + 1];
+          if (to.night || i === r.legs.length - 1) { days.push({...cur, to: to.label, p: to, i1: i + 1}); cur = {from: to.label, km: 0, s: 0, i0: i + 1}; }
+        });
+        const totKm = r.distance / 1000;
+        card.querySelector(".tot").textContent = `${Math.round(totKm).toLocaleString("cs-CZ")} km · ${hm(r.duration)} čistého řízení · ${days.length} ${days.length > 4 ? "dní" : "dny"}`;
+        const ul = card.querySelector(".daylist");
+        days.forEach((d, i) => {
+          const date = addDays(pts[0].at, i);
+          const start = i === 0 ? new Date(pts[0].at) : null;
+          const eta = start ? new Date(start.getTime() + d.s * 1200) : null;
+          const long = d.s > 11 * 3600;
+          const li = document.createElement("li");
+          li.innerHTML = `<span class="dd">${fmtDate(date, {weekday: "short", day: "numeric", month: "numeric"})}</span>
+            <span class="rt">${esc(d.from)} → ${esc(d.to)}${long ? `<span class="badge">dlouhý den</span>` : ""}</span>
+            <span class="mt">${Math.round(d.km / 1000).toLocaleString("cs-CZ")} km · ${hm(d.s)}${eta ? ` · příjezd cca ${fmtTime(eta)}` : ""}<span class="wx"></span> · <a class="gm" href="${gmaps(pts.slice(d.i0, d.i1 + 1))}" target="_blank" rel="noopener">navigace ↗</a></span>`;
+          ul.append(li);
+          wxAt(d.p.lat, d.p.lng, date).then(w => { if (w) li.querySelector(".wx").textContent = ` · ${w}`; });
+        });
+      }).catch(() => {
+        route(pts.map(p => [p.lat, p.lng]), c, layer, "6 8");
+        card.querySelector(".tot").textContent = "trasu se nepodařilo spočítat";
+      });
+    });
+    // kdo letí
+    if (dir === "there") (T.flyers || []).forEach(f => {
+      const a = [f.airport.lat, f.airport.lng]; bounds.push(a);
+      L.marker(a, {icon: pin(f.color, "dia", 13)}).addTo(layer).bindTooltip(`${f.name}`, {className: "lbl", direction: "top", offset: [0, -16]});
+      L.polyline([a, stay], {color: f.color, weight: 4, dashArray: "4 8"}).addTo(layer);
+      const card = document.createElement("div");
+      card.className = "card crew"; card.style.setProperty("--c", f.color);
+      card.innerHTML = `<h3>${esc(f.name)} <small>letadlo</small></h3>
+        <div class="people">${f.members.map(esc).join(", ")}</div>
+        <dl class="rows"><dt>Přílet</dt><dd>${f.arrival ? fmtDT(f.arrival) : esc(f.arrivalNote)}</dd>
+        <dt>Kam</dt><dd>${esc(f.airport.label)} (cca 45 min od Taviry) · <a class="gm" href="${gmaps([f.airport, {lat: T.stay.lat, lng: T.stay.lng}])}" target="_blank" rel="noopener">navigace ↗</a></dd>
+        <dt>Vyzvedne</dt><dd>${esc(f.pickup)}</dd><dt>Domů</dt><dd>${esc(f.back)}</dd></dl>`;
+      $("#crews").append(card);
+    });
+    m.fitBounds(bounds, {padding: [30, 30]});
+  }
+  $("#dirToggle").querySelectorAll("button").forEach(b => b.onclick = () => {
+    dir = b.dataset.d; $("#dirToggle").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); draw();
+  });
+  draw();
+}
+
+// počasí v konkrétním místě a dni (jen pokud už je v dosahu předpovědi)
+const wxCache = {};
+async function wxAt(lat, lng, date) {
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  if ((date - today) / 864e5 > 15 || date < today) return null;
+  const d = iso(date), key = `${lat},${lng},${d}`;
+  try {
+    const j = await (wxCache[key] ??= fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&start_date=${d}&end_date=${d}`).then(r => r.json()));
+    return `${WMO[j.daily.weather_code[0]] || ""} ${Math.round(j.daily.temperature_2m_max[0])}°/${Math.round(j.daily.temperature_2m_min[0])}°`;
+  } catch { return null; }
+}
+
+
+/* ---------- káva, jídlo, nákupy ---------- */
+function renderPlaces() {
+  const P = T.places; if (!P) return;
+  const q = x => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([x.name, x.addr, x.where].filter(Boolean).join(", "))}`;
+  const tabs = [["cafes", "Kavárny"], ["food", "Restaurace"], ["shops", "Nákupy a svátky"]];
+  let cur = "cafes";
+  const draw = () => {
+    $("#placeTabs").innerHTML = tabs.map(([k, n]) => `<button data-k="${k}" class="${k === cur ? "on" : ""}">${n}</button>`).join("");
+    $("#placeTabs").querySelectorAll("button").forEach(b => b.onclick = () => { cur = b.dataset.k; draw(); });
+    const items = P[cur].map(x => `<div class="pl">
+        <h3>${esc(x.name)}${x.src === "ECT" ? "<span>European Coffee Trip</span>" : x.tag ? `<span>${esc(x.tag)}</span>` : ""}</h3>
+        <div class="w">${esc(x.where)}${x.addr ? " · " + esc(x.addr) : ""}</div>
+        ${x.note ? `<p>${esc(x.note)}</p>` : ""}
+        ${x.hours ? `<div class="h">${esc(x.hours)}</div>` : ""}
+        <a class="gm" href="${q(x)}" target="_blank" rel="noopener">mapa ↗</a></div>`).join("");
+    let extra = "";
+    if (cur === "shops" && P.holidays) {
+      const H = P.holidays;
+      extra = `<h3 class="h4">Otevírací doba přes svátky</h3><div class="tscroll"><table class="hol"><tr><th>Řetězec</th>${H.cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr>
+        ${H.rows.map(r => `<tr>${r.map((v, i) => `<td class="${i && /zavřeno/.test(v) ? "x" : ""}">${esc(v)}</td>`).join("")}</tr>`).join("")}</table></div>
+        <p class="note" style="border:0;padding:0">${esc(H.note)}</p>`;
+    }
+    $("#placeList").innerHTML = `<div class="plist">${items}</div>${extra}`;
+  };
+  draw();
+}
+
+/* ---------- náklady ---------- */
+function renderCosts() {
+  const C = T.costs; if (!C) return;
+  const eur = n => Math.round(n).toLocaleString("cs-CZ") + " €";
+  const czk = n => Math.round(n * C.eurCzk / 100) * 100;
+  const state = {};
+  const box = $("#costs"); box.innerHTML = "";
+  T.crews.forEach(c => {
+    const k = C.crews[c.id]; if (!k) return;
+    state[c.id] = {...k};
+    const el = document.createElement("div");
+    el.className = "card cost"; el.style.setProperty("--c", c.color);
+    const tollSum = k.tolls.reduce((a, t) => a + t[1], 0);
+    el.innerHTML = `<h3>${esc(c.name)} <small>${esc(c.car)} · ${esc(k.fuel)} · ~${k.km.toLocaleString("cs-CZ")} km</small></h3>
+      <div class="in">
+        <div><label>Spotřeba l/100</label><input type="number" step="0.1" data-f="consumption" value="${k.consumption}"></div>
+        <div><label>Palivo €/l</label><input type="number" step="0.01" data-f="price" value="${k.price}"></div>
+        <div><label>Noclehy</label><input type="number" step="1" data-f="nights" value="${k.nights}"></div>
+        <div><label>€ / noc</label><input type="number" step="5" data-f="nightPrice" value="${k.nightPrice}"></div>
+      </div>
+      <table class="pay">
+        <tr><td>Palivo</td><td class="fuel"></td></tr>
+        <tr><td>Mýto a známky<small>${k.tolls.map(t => `${esc(t[0])} ~${t[1]} €`).join("<br>")}</small></td><td>${eur(tollSum)}</td></tr>
+        <tr><td>Noclehy cestou<small>${esc(k.nightNote)}</small></td><td class="nts"></td></tr>
+      </table>
+      <div class="sum"></div>`;
+    box.append(el);
+    const upd = () => {
+      const s = state[c.id];
+      const fuel = s.km / 100 * s.consumption * s.price, nts = s.nights * s.nightPrice;
+      s.total = fuel + tollSum + nts;
+      el.querySelector(".fuel").textContent = eur(fuel);
+      el.querySelector(".nts").textContent = eur(nts);
+      el.querySelector(".sum").innerHTML = `${eur(s.total)} <small>≈ ${czk(s.total).toLocaleString("cs-CZ")} Kč · ${eur(s.total / c.members.length)} na osobu</small>`;
+      const all = Object.values(state).reduce((a, x) => a + (x.total || 0), 0);
+      $("#costTotal").innerHTML = `<b>Obě auta dohromady: ${eur(all)}</b> (≈ ${czk(all).toLocaleString("cs-CZ")} Kč, kurz ${C.eurCzk} Kč/€)
+        <div class="note">Je to orientační odhad. Mýto je spočítané podle tras z mapy, ceny paliv podle průměru z prosince 2026 (ve Francii jsou dražší, ve Španělsku levnější). Ubytování v Taviře tu není, to je zaplacené přes Airbnb.</div>`;
+    };
+    el.querySelectorAll("input").forEach(i => i.oninput = () => { state[c.id][i.dataset.f] = +i.value || 0; upd(); });
+    upd();
+  });
+}
+
+/* ---------- checklisty ---------- */
+const lists = [{id: "shared", name: "Společné", color: "#1b4a94"}, {id: "psi", name: "Psi", color: "#8a6d3b"}, ...T.crews.map(c => ({id: c.id, name: c.name, color: c.color})), ...(T.flyers || []).map(f => ({id: f.id, name: f.members.join(", "), color: f.color}))];
+let cur = localStorage.getItem("vanoce-list") || "shared";
+if (!lists.some(l => l.id === cur)) cur = "shared";
+
+function itemsOf(listId) {
+  const S = Store.state;
+  const seed = (T.checklists[listId] || []).map((t, i) => ({id: `s_${listId}_${i}`, text: t}));
+  const added = Object.entries(S.added?.[listId] || {}).sort((a, b) => a[1].at - b[1].at).map(([id, v]) => ({id, text: v.text, addedBy: v.by}));
+  return [...seed, ...added].filter(i => !S.deleted?.[i.id]).map(i => ({...i, done: S.done?.[i.id]}));
+}
+
+function renderLists() {
+  $("#listtabs").innerHTML = lists.map(l => {
+    const it = itemsOf(l.id), d = it.filter(i => i.done).length;
+    return `<button data-l="${l.id}" class="${l.id === cur ? "on" : ""}" style="--c:${l.color}"><span class="dot"></span>${esc(l.name)} <span class="cnt">${d}/${it.length}</span></button>`;
+  }).join("");
+  $("#listtabs").querySelectorAll("button").forEach(b => b.onclick = () => { cur = b.dataset.l; localStorage.setItem("vanoce-list", cur); renderLists(); });
+
+  const L_ = lists.find(l => l.id === cur), it = itemsOf(cur), d = it.filter(i => i.done).length;
+  const crew = T.crews.find(c => c.id === cur) || (T.flyers || []).find(f => f.id === cur);
+  const box = $("#checklist"); box.style.setProperty("--c", L_.color);
+  box.innerHTML = `
+    <div class="progress"><i style="width:${it.length ? d / it.length * 100 : 0}%"></i></div>
+    <div class="plabel">${crew ? "Balí: " + crew.members.map(esc).join(", ") + " · " : ""}${d} z ${it.length} hotovo</div>
+    <ul class="items">${it.map(i => `
+      <li class="${i.done ? "done" : ""}" data-id="${i.id}">
+        <input type="checkbox" ${i.done ? "checked" : ""} aria-label="${esc(i.text)}">
+        <span class="t">${esc(i.text)}</span>
+        <span class="by">${i.done ? "✓ " + esc(i.done.by) : i.addedBy ? "+ " + esc(i.addedBy) : ""}</span>
+        <button class="del" title="Smazat">×</button>
+      </li>`).join("") || `<li style="color:var(--muted)">Zatím prázdné – přidej první věc.</li>`}
+    </ul>
+    <form class="add"><input placeholder="Přidat věc…" maxlength="120"><button class="btn">Přidat</button></form>`;
+  box.querySelectorAll("li[data-id]").forEach(li => {
+    const id = li.dataset.id;
+    li.querySelector("input").onchange = e => Store.set(["done", id], e.target.checked ? {by: me, at: Date.now()} : null);
+    li.querySelector(".del").onclick = () => {
+      if (!confirm("Smazat „" + li.querySelector(".t").textContent + "“?")) return;
+      if (id.startsWith("s_")) Store.set(["deleted", id], true); else Store.set(["added", cur, id], null);
+      Store.set(["done", id], null);
+    };
+  });
+  box.querySelector("form").onsubmit = e => {
+    e.preventDefault();
+    const inp = e.target.querySelector("input"), text = inp.value.trim(); if (!text) return;
+    Store.set(["added", cur, "a" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)], {text, by: me, at: Date.now()});
+    inp.value = ""; setTimeout(() => $("#checklist form input")?.focus(), 0);
+  };
+}
+
+/* ---------- ubytování ---------- */
+function renderStay() {
+  const s = T.stay;
+  const pay = (s.onSite || []).map(([k, note, v]) => `<tr><td>${esc(k)}<small>${esc(note)}</small></td><td>${v === null ? "?" : v === 0 ? "0 €" : "~" + v + " €"}</td></tr>`).join("");
+  $("#stay").innerHTML = `
+    ${s.gallery?.length ? `<div class="gallery">${s.gallery.map(u => `<img src="${esc(u)}" alt="" loading="lazy">`).join("")}</div>` : s.photo ? `<div class="ph" style="background-image:url('${esc(s.photo)}')"></div>` : ""}
+    <div class="body">
+      <h3>${esc(s.name)}</h3>
+      <div style="color:var(--muted)">${esc(s.address)} · <a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}">navigovat</a>${s.link ? ` · <a target="_blank" rel="noopener" href="${esc(s.link)}">nabídka na Airbnb</a>` : ""}</div>
+      ${(s.alerts || []).map(a => `<div class="alert">${esc(a)}</div>`).join("")}
+      <div class="facts">
+        <span>Příjezd<b>${fmtDT(s.checkIn)}</b></span>
+        <span>Odjezd<b>${fmtDT(s.checkOut)}</b></span>
+        ${(s.facts || []).map(([k, v]) => `<span>${esc(k)}<b>${esc(v)}</b></span>`).join("")}
+      </div>
+      ${s.notes?.length ? `<ul>${s.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}
+      ${pay ? `<h3 class="h4">Co se platí na místě</h3><table class="pay">${pay}</table>` : ""}
+    </div>`;
+}
+
+/* ---------- počasí ---------- */
+const WMO = {0:"jasno",1:"skoro jasno",2:"polojasno",3:"zataženo",45:"mlha",48:"námraza",51:"mrholení",53:"mrholení",55:"mrholení",56:"mrznoucí mrholení",57:"mrznoucí mrholení",
+  61:"slabý déšť",63:"déšť",65:"silný déšť",66:"mrznoucí déšť",67:"mrznoucí déšť",71:"slabé sněžení",73:"sněžení",75:"husté sněžení",77:"sněhová zrna",
+  80:"přeháňky",81:"přeháňky",82:"prudké přeháňky",85:"sněhové přeháňky",86:"sněhové přeháňky",95:"bouřka",96:"bouřka s kroupami",99:"bouřka s kroupami"};
+// jednoduché lineární ikonky počasí
+const wxIcon = (code, size = 28) => {
+  const k = code <= 1 ? "sun" : code === 2 ? "part" : code === 3 ? "cloud" : code < 50 ? "fog" : (code >= 71 && code <= 77) || code === 85 || code === 86 ? "snow" : code >= 95 ? "storm" : "rain";
+  const cloud = '<path d="M8 19h10a4 4 0 0 0 .4-8A6 6 0 0 0 7 12a3.5 3.5 0 0 0 1 7z"/>';
+  const sun = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}"/>` + [0,45,90,135,180,225,270,315].map(d => { const t = d * Math.PI / 180;
+    return `<line x1="${cx + Math.cos(t) * (r + 2)}" y1="${cy + Math.sin(t) * (r + 2)}" x2="${cx + Math.cos(t) * (r + 4)}" y2="${cy + Math.sin(t) * (r + 4)}"/>`; }).join("");
+  const body = {sun: sun(14, 14, 5), part: sun(10, 9, 3.5) + cloud, cloud, fog: '<path d="M4 10h20M6 15h16M4 20h20"/>',
+    rain: cloud + '<path d="M10 22l-1 3M14 22l-1 3M18 22l-1 3"/>', snow: cloud + '<path d="M10 23h.01M14 24h.01M18 23h.01" stroke-width="2.5"/>',
+    storm: cloud + '<path d="M14 20l-2 4h3l-2 4"/>'}[k];
+  return `<svg width="${size}" height="${size}" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+};
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;  // místní datum, ne UTC
+function dayCards(j) {
+  const d = j.daily;
+  return `<div class="days">${d.time.map((t, i) => {
+    const txt = WMO[d.weather_code[i]] || "";
+    const snow = d.snowfall_sum[i], rain = d.precipitation_sum[i];
+    return `<div class="card day"><div class="d">${fmtDate(t, {weekday: "short", day: "numeric", month: "numeric"})}</div>
+      <div class="ic" title="${txt}">${wxIcon(d.weather_code[i])}</div>
+      <div class="tt">${Math.round(d.temperature_2m_max[i])}° <span>/ ${Math.round(d.temperature_2m_min[i])}°</span></div>
+      <div class="x">${txt}</div>
+      <div class="x">${snow > 0.2 ? `sníh ${snow.toFixed(0)} cm` : rain > 0.2 ? `${rain.toFixed(1)} mm` : "bez srážek"} · vítr ${Math.round(d.wind_speed_10m_max[i])} km/h</div></div>`;
+  }).join("")}</div>`;
+}
+async function renderWeather() {
+  const box = $("#weather"), {lat, lng} = T.stay;
+  const daily = "weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum,wind_speed_10m_max";
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const from = new Date(T.stay.checkIn.slice(0, 10) + "T00:00"), to = new Date(T.stay.checkOut.slice(0, 10) + "T00:00");
+  const horizon = new Date(today); horizon.setDate(horizon.getDate() + 15);
+  const ly = d => { const x = new Date(d); x.setFullYear(x.getFullYear() - 1); return iso(x); };
+  const get = async u => (await fetch(u)).json();
+  try {
+    if (to < today) { box.innerHTML = `<div class="info">Dovolená už proběhla. Snad bylo hezky.</div>`; return; }
+    let html = "";
+    const covered = from <= horizon;
+    if (covered) {
+      const s = from < today ? today : from, e = to > horizon ? horizon : to;
+      html += `<h3 class="h4" style="margin-top:0">Předpověď</h3>` + dayCards(await get(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&daily=${daily}&timezone=auto&start_date=${iso(s)}&end_date=${iso(e)}`));
+    }
+    if (to > horizon) {
+      const avail = new Date(to); avail.setDate(avail.getDate() - 15);
+      html += `<div class="info" style="margin-top:14px">${covered ? `Další dny předpovědi se doplní samy, celá bude vidět od <b>${fmtDate(avail, {day: "numeric", month: "numeric"})}</b>` : `Předpověď se tu objeví sama od <b>${fmtDate(new Date(from.getTime() - 15 * 864e5), {day: "numeric", month: "numeric"})}</b>`} Pro představu tady je, <b>jak tam bylo loni</b> ve stejné dny:</div>`
+        + dayCards(await get(`https://archive-api.open-meteo.com/v1/archive?latitude=${lat}&longitude=${lng}&daily=${daily}&timezone=auto&start_date=${ly(from)}&end_date=${ly(to)}`));
+    }
+    box.innerHTML = html;
+  } catch { box.innerHTML = `<div class="info">Počasí se nepodařilo načíst. Zkus to znovu později.</div>`; }
+}
+
+/* ---------- výlety ---------- */
+function renderTrips() {
+  const m = L.map("tripmap", {scrollWheelZoom: false}); tiles(m);
+  const stay = [T.stay.lat, T.stay.lng];
+  L.marker(stay, {icon: pin("#1b4a94", "", 18)}).addTo(m).bindTooltip("Ubytování", {className: "lbl"});
+  const label = t => t[0].toUpperCase() + t.slice(1);
+  const markers = T.trips.map(t => L.marker([t.lat, t.lng], {icon: pin("#c8553d", "", 12)}).addTo(m).bindPopup(`<b>${esc(t.name)}</b><br>${esc(t.desc)}`));
+  m.fitBounds([stay, ...T.trips.map(t => [t.lat, t.lng])], {padding: [40, 40], maxZoom: 12});
+  const km = t => { const R = 6371, r = x => x * Math.PI / 180, dLa = r(t.lat - stay[0]), dLo = r(t.lng - stay[1]);
+    return Math.round(2 * R * Math.asin(Math.sqrt(Math.sin(dLa / 2) ** 2 + Math.cos(r(stay[0])) * Math.cos(r(t.lat)) * Math.sin(dLo / 2) ** 2))); };
+  const types = [...new Set(T.trips.map(t => t.type))];
+  let f = "vše";
+  const draw = () => {
+    $("#filters").innerHTML = ["vše", ...types].map(t => `<button data-t="${t}" class="${t === f ? "on" : ""}">${t === "vše" ? "Vše" : label(t)}</button>`).join("");
+    $("#filters").querySelectorAll("button").forEach(b => b.onclick = () => { f = b.dataset.t; draw(); });
+    $("#trips").innerHTML = T.trips.map((t, i) => (f === "vše" || t.type === f) ? `
+      <div class="card trip" data-i="${i}">
+        <div class="tag">${esc(label(t.type))}</div>
+        <h3>${esc(t.name)}</h3><p>${esc(t.desc)}</p>
+        <div class="foot">~${km(t)} km vzdušně${t.time ? ` · ${esc(t.time)}` : ""}${t.link ? `<a href="${esc(t.link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">web</a>` : ""}</div>
+      </div>` : "").join("");
+    $("#trips").querySelectorAll(".trip").forEach(c => c.onclick = () => {
+      const i = +c.dataset.i; m.setView([T.trips[i].lat, T.trips[i].lng], 13); markers[i].openPopup();
+      $("#tripmap").scrollIntoView({behavior: "smooth", block: "center"});
+    });
+  };
+  draw();
+}
+
+/* =========================== START =========================== */
+if (FB) {
+  await loadFirebase();
+  fb.A.onAuthStateChanged(fb.auth, u => { if (u && me) enter(); });
+} else {
+  Store.initLocal();
+  if (localStorage.getItem("vanoce-ok") === T.passwordHash && me) enter();
+}
+</script>
+</body>
+</html>
