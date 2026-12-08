@@ -120,6 +120,10 @@
   .trip{padding:18px 20px;display:flex;flex-direction:column;gap:6px;cursor:pointer}
   .trip:hover{border-color:#cfd5de}
   .trip h3{font-size:17px}
+  .trip .tph{margin:-18px -20px 8px;position:relative}
+  .trip .tph img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block;background:var(--soft)}
+  .trip .tph figcaption{position:absolute;right:0;bottom:0;font-size:10px;background:rgba(0,0,0,.45);padding:2px 6px}
+  .trip .tph figcaption a{color:#fff;text-decoration:none}
   .trip .tag{font-size:12px;color:var(--blue)}
   .trip p{margin:0;font-size:15px;color:#374151}
   .trip .foot{font-size:13px;color:var(--muted);margin-top:auto;padding-top:8px}
@@ -262,7 +266,7 @@
     <div class="grid g3" id="trips" style="margin-top:14px"></div>
   </div></section>
 
-  <footer>Mapa © Esri a OpenStreetMap · trasy OSRM · počasí Open-Meteo<br>Úvodní foto: <a href="https://commons.wikimedia.org/wiki/File:Faro_algarve_portugal_ilha_deserta.jpg" target="_blank" rel="noopener">Animaris / Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0" target="_blank" rel="noopener">CC BY-SA 3.0</a></footer>
+  <footer>Mapa © Esri a OpenStreetMap · trasy OSRM · počasí Open-Meteo<br>Fotky výletů a úvodní foto: Wikimedia Commons, autoři a licence u každé fotky. Úvodní foto: <a href="https://commons.wikimedia.org/wiki/File:Faro_algarve_portugal_ilha_deserta.jpg" target="_blank" rel="noopener">Animaris / Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0" target="_blank" rel="noopener">CC BY-SA 3.0</a></footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -700,13 +704,17 @@ async function renderWeather() {
   } catch { box.innerHTML = `<div class="info">Počasí se nepodařilo načíst. Zkus to znovu později.</div>`; }
 }
 
+// fotka z Wikimedia Commons ve zvolené šířce
+const commons = (f, w = 800) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f)}?width=${w}`;
+const commonsPage = f => `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(f)}`;
+
 /* ---------- výlety ---------- */
 function renderTrips() {
   const m = L.map("tripmap", {scrollWheelZoom: false}); tiles(m);
   const stay = [T.stay.lat, T.stay.lng];
   L.marker(stay, {icon: pin("#1b4a94", "", 18)}).addTo(m).bindTooltip("Ubytování", {className: "lbl"});
   const label = t => t[0].toUpperCase() + t.slice(1);
-  const markers = T.trips.map(t => L.marker([t.lat, t.lng], {icon: pin("#c8553d", "", 12)}).addTo(m).bindPopup(`<b>${esc(t.name)}</b><br>${esc(t.desc)}`));
+  const markers = T.trips.map(t => L.marker([t.lat, t.lng], {icon: pin("#c8553d", "", 12)}).addTo(m).bindPopup(`${t.photo ? `<img src="${commons(t.photo, 480)}" alt="" style="width:240px;aspect-ratio:3/2;object-fit:cover;display:block;margin-bottom:8px">` : ""}<b>${esc(t.name)}</b><br>${esc(t.desc)}`, {maxWidth: 260}));
   m.fitBounds([stay, ...T.trips.map(t => [t.lat, t.lng])], {padding: [40, 40], maxZoom: 12});
   const km = t => { const R = 6371, r = x => x * Math.PI / 180, dLa = r(t.lat - stay[0]), dLo = r(t.lng - stay[1]);
     return Math.round(2 * R * Math.asin(Math.sqrt(Math.sin(dLa / 2) ** 2 + Math.cos(r(stay[0])) * Math.cos(r(t.lat)) * Math.sin(dLo / 2) ** 2))); };
@@ -717,6 +725,7 @@ function renderTrips() {
     $("#filters").querySelectorAll("button").forEach(b => b.onclick = () => { f = b.dataset.t; draw(); });
     $("#trips").innerHTML = T.trips.map((t, i) => (f === "vše" || t.type === f) ? `
       <div class="card trip" data-i="${i}">
+        ${t.photo ? `<figure class="tph"><img src="${commons(t.photo)}" alt="${esc(t.name)}" loading="lazy"><figcaption><a href="${commonsPage(t.photo)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(t.credit)}</a></figcaption></figure>` : ""}
         <div class="tag">${esc(label(t.type))}</div>
         <h3>${esc(t.name)}</h3><p>${esc(t.desc)}</p>
         <div class="foot">~${km(t)} km vzdušně${t.time ? ` · ${esc(t.time)}` : ""}${t.link ? `<a href="${esc(t.link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">web</a>` : ""}</div>
