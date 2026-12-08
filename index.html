@@ -517,7 +517,7 @@ function renderPlaces() {
         <div class="w">${esc(x.where)}${x.addr ? " · " + esc(x.addr) : ""}</div>
         ${x.note ? `<p>${esc(x.note)}</p>` : ""}
         ${x.hours ? `<div class="h">${esc(x.hours)}</div>` : ""}
-        <a class="gm" href="${q(x)}" target="_blank" rel="noopener">mapa ↗</a></div>`).join("");
+        <a class="gm" href="${q(x)}" target="_blank" rel="noopener">hodnocení a mapa v Google ↗</a></div>`).join("");
     let extra = "";
     if (cur === "shops" && P.holidays) {
       const H = P.holidays;
