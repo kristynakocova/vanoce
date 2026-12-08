@@ -164,6 +164,8 @@
   .pl h3{font-size:16px;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
   .pl h3 span{font-size:12px;font-weight:400;color:var(--blue);letter-spacing:0;white-space:nowrap}
   .pl .w{font-size:13px;color:var(--muted)}
+  .pl .g{font-size:14px;color:var(--muted)}
+  .pl .g b{color:#b7791f;font-weight:600}
   .pl p{margin:2px 0 0;font-size:14px;color:#374151}
   .pl .h{font-size:13px;color:var(--ink)}
   table.hol{width:100%;border-collapse:collapse;font-size:15px;margin-top:20px}
@@ -234,7 +236,7 @@
 
   <section id="jidlo"><div class="wrap">
     <h2>Káva, jídlo a nákupy</h2>
-    <p class="lead">Kavárny jsou výběr z průvodce European Coffee Trip. U restaurací se vyplatí rezervace, hlavně na svátky.</p>
+    <p class="lead">Kavárny jsou výběr z průvodce European Coffee Trip. Hodnocení je z Google Maps, stav k 8. 12. 2026. U restaurací se vyplatí rezervace, hlavně na svátky.</p>
     <div class="listtabs" id="placeTabs"></div>
     <div id="placeList"></div>
   </div></section>
@@ -512,12 +514,13 @@ function renderPlaces() {
   const draw = () => {
     $("#placeTabs").innerHTML = tabs.map(([k, n]) => `<button data-k="${k}" class="${k === cur ? "on" : ""}">${n}</button>`).join("");
     $("#placeTabs").querySelectorAll("button").forEach(b => b.onclick = () => { cur = b.dataset.k; draw(); });
-    const items = P[cur].map(x => `<div class="pl">
+    const items = [...P[cur]].sort((a, b) => (b.g?.[0] || 0) - (a.g?.[0] || 0)).map(x => `<div class="pl">
         <h3>${esc(x.name)}${x.src === "ECT" ? "<span>European Coffee Trip</span>" : x.tag ? `<span>${esc(x.tag)}</span>` : ""}</h3>
+        ${x.g ? `<div class="g"><b>★ ${x.g[0].toFixed(1).replace(".", ",")}</b> · ${x.g[1].toLocaleString("cs-CZ")} hodnocení na Googlu</div>` : ""}
         <div class="w">${esc(x.where)}${x.addr ? " · " + esc(x.addr) : ""}</div>
         ${x.note ? `<p>${esc(x.note)}</p>` : ""}
         ${x.hours ? `<div class="h">${esc(x.hours)}</div>` : ""}
-        <a class="gm" href="${q(x)}" target="_blank" rel="noopener">hodnocení a mapa v Google ↗</a></div>`).join("");
+        <a class="gm" href="${q(x)}" target="_blank" rel="noopener">Google Maps ↗</a></div>`).join("");
     let extra = "";
     if (cur === "shops" && P.holidays) {
       const H = P.holidays;
